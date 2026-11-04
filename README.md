@@ -19,14 +19,19 @@ Unofficial Home Assistant integration for Quilt HVAC.
 
 ## Installation
 
-This is a normal HACS custom integration repository.
+Quilt is in the community catalog for Home Assistant Marketplace and HACS.
+Home Assistant 2026.3 or newer is required.
 
 Maintainer note: I have been using this integration in my own Home Assistant setup for a couple of months, and it has been working great.
 
 Brand assets follow Home Assistant 2026.3+ custom integration guidance and are shipped in `custom_components/quilt/brand/`.
 
-- **HACS**: search for “Quilt” under integrations, then download it.
+- **Home Assistant 2026.11 or newer**: open **Settings → Marketplace**, search for “Quilt”, and select **Install**. Continue with the setup form.
+- **Home Assistant 2026.3–2026.10**: search for “Quilt” in HACS, download it, and restart Home Assistant. Then add the Quilt integration.
 - **Manual**: copy `custom_components/quilt/` into your Home Assistant `/config/custom_components/quilt/`, then restart HA Core.
+
+Home Assistant moves existing HACS installations to Marketplace automatically.
+Your Quilt configuration and entities stay in place. Integration updates still require a Home Assistant restart.
 
 ## Setup
 
@@ -57,7 +62,8 @@ See `DISCLAIMER.md`.
 
 - Run the complete local verification gate before publishing:
   - `mise run ci`
-  - The gate runs the tests, coverage check, Home Assistant 2026.3 minimum and 2026.10 runtime smoke checks, and Hassfest.
+  - This runs unit tests, the coverage check, real Home Assistant 2026.3/2026.10/2026.11 checks, and Hassfest.
+  - The runtime checks cover Celsius/Fahrenheit readings, setpoints, heat/cool ranges, and outgoing requests. They do not contact Quilt or control devices.
 - Run unit tests + coverage:
   - `uv --directory . run --with-requirements requirements-dev.txt coverage run -m pytest -W error`
   - `uv --directory . run --with-requirements requirements-dev.txt coverage report --fail-under=86`
@@ -67,6 +73,9 @@ See `DISCLAIMER.md`.
 - Check the Home Assistant 2026.10 runtime and its `grpcio==1.83.1` dependency:
   - `uv --directory . run --isolated --python 3.14 --exclude-newer-package homeassistant=2026-10-08T00:00:00Z --with homeassistant==2026.10.0 --with grpcio==1.83.1 python -m scripts.smoke_ha_2026_10`
   - The Quilt component encodes protobuf messages directly; it has no generated gRPC stubs that impose a separate generator-version floor.
+- Check climate behavior with Home Assistant 2026.11:
+  - `uv --directory . run --isolated --python 3.14 --exclude-newer-package homeassistant=2026-11-05T00:00:00Z --with homeassistant==2026.11.0 --with grpcio==1.83.1 python -m scripts.smoke_climate`
+  - This also fails if Quilt logs deprecated climate API warnings.
 
 ## Issues
 

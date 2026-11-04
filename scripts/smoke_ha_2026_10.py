@@ -12,6 +12,7 @@ from custom_components.quilt.config_flow import QuiltOptionsFlowHandler
 from custom_components.quilt.coordinator import QuiltCoordinator
 from custom_components.quilt.diagnostics import async_get_config_entry_diagnostics
 from custom_components.quilt.energy_coordinator import QuiltEnergyCoordinator
+from scripts.smoke_climate import exercise_climate
 
 
 async def exercise_grpc_channel() -> None:
@@ -53,6 +54,7 @@ def main() -> None:
     assert len(unload_callbacks) == 2
 
     asyncio.run(exercise_grpc_channel())
+    asyncio.run(exercise_climate())
 
 
 if __name__ == "__main__":

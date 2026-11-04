@@ -1,11 +1,12 @@
 {
   "domain": "quilt",
   "name": "Quilt (Unofficial)",
+  "categories": ["climate"],
   "codeowners": ["@JaviSoto"],
   "config_flow": true,
   "documentation": "https://github.com/JaviSoto/homeassistant-quilt",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/JaviSoto/homeassistant-quilt/issues",
   "requirements": ["grpcio>=1.78.0,<2.0"],
-  "version": "1.0.8"
+  "version": "1.0.9"
 }

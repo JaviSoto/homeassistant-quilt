@@ -4,17 +4,17 @@ import logging
 
 from homeassistant.components.climate import ClimateEntity
 from homeassistant.components.climate.const import (
-    HVACAction,
-    HVACMode,
-    ClimateEntityFeature,
     SWING_OFF,
     SWING_ON,
+    ClimateEntityFeature,
+    HVACAction,
+    HVACMode,
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfTemperature
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util.unit_conversion import TemperatureConverter
@@ -233,7 +233,7 @@ class QuiltSpaceClimate(CoordinatorEntity[QuiltCoordinator], ClimateEntity):
         )
 
     @property
-    def temperature_unit(self) -> str:
+    def native_temperature_unit(self) -> str:
         # Quilt uses Celsius internally; HA may be configured for Fahrenheit.
         return (
             self.hass.config.units.temperature_unit
@@ -253,17 +253,19 @@ class QuiltSpaceClimate(CoordinatorEntity[QuiltCoordinator], ClimateEntity):
     @property
     def target_temperature_step(self) -> float:
         # Quilt feels like 0.5C granularity. In Fahrenheit, HA typically uses 1.0.
-        return 1.0 if self.temperature_unit == UnitOfTemperature.FAHRENHEIT else 0.5
+        return (
+            1.0 if self.native_temperature_unit == UnitOfTemperature.FAHRENHEIT else 0.5
+        )
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         space = self._space
         if space is None or space.state.ambient_c is None:
             return None
         return self._to_ha_temp(space.state.ambient_c)
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         space = self._space
         if space is None:
             return None
@@ -284,7 +286,7 @@ class QuiltSpaceClimate(CoordinatorEntity[QuiltCoordinator], ClimateEntity):
         return self._to_ha_temp(c)
 
     @property
-    def target_temperature_low(self) -> float | None:
+    def native_target_temperature_low(self) -> float | None:
         """Heat setpoint (low) for auto (heat/cool) mode."""
         space = self._space
         if space is None:
@@ -302,7 +304,7 @@ class QuiltSpaceClimate(CoordinatorEntity[QuiltCoordinator], ClimateEntity):
         return self._to_ha_temp(float(c))
 
     @property
-    def target_temperature_high(self) -> float | None:
+    def native_target_temperature_high(self) -> float | None:
         """Cool setpoint (high) for auto (heat/cool) mode."""
         space = self._space
         if space is None:
@@ -318,6 +320,15 @@ class QuiltSpaceClimate(CoordinatorEntity[QuiltCoordinator], ClimateEntity):
         if c is None or c <= 0:
             return None
         return self._to_ha_temp(float(c))
+
+    # HA 2026.3–2026.10 reads the old property names. Keep those aliases only
+    # there; defining them on 2026.11 would invoke its deprecated-member path.
+    if not hasattr(ClimateEntity, "native_temperature_unit"):
+        temperature_unit = native_temperature_unit
+        current_temperature = native_current_temperature
+        target_temperature = native_target_temperature
+        target_temperature_low = native_target_temperature_low
+        target_temperature_high = native_target_temperature_high
 
     @property
     def hvac_mode(self) -> HVACMode | None:
@@ -492,7 +503,7 @@ class QuiltSpaceClimate(CoordinatorEntity[QuiltCoordinator], ClimateEntity):
             ):
                 heat_c = cool_c = float(cs_active.attributes.heating_setpoint_c)
             else:
-                current_target = self.target_temperature
+                current_target = self.native_target_temperature
                 heat_c = cool_c = (
                     self._from_ha_temp(float(current_target))
                     if current_target is not None
@@ -547,7 +558,7 @@ class QuiltSpaceClimate(CoordinatorEntity[QuiltCoordinator], ClimateEntity):
         heat_c = a.heating_setpoint_c
         cool_c = a.cooling_setpoint_c
         if heat_c is None or cool_c is None:
-            target = self.target_temperature
+            target = self.native_target_temperature
             target_c = self._from_ha_temp(float(target)) if target is not None else 20.0
             heat_c = cool_c = target_c
 
@@ -635,12 +646,12 @@ class QuiltSpaceClimate(CoordinatorEntity[QuiltCoordinator], ClimateEntity):
 
     def _to_ha_temp(self, celsius: float) -> float:
         return TemperatureConverter.convert(
-            celsius, UnitOfTemperature.CELSIUS, self.temperature_unit
+            celsius, UnitOfTemperature.CELSIUS, self.native_temperature_unit
         )
 
     def _from_ha_temp(self, temp: float) -> float:
         return TemperatureConverter.convert(
-            temp, self.temperature_unit, UnitOfTemperature.CELSIUS
+            temp, self.native_temperature_unit, UnitOfTemperature.CELSIUS
         )
 
     def _find_comfort_setting_for_space(

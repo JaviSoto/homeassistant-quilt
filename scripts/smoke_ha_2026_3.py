@@ -1,5 +1,6 @@
 """Check the integration against the minimum supported Home Assistant release."""
 
+import asyncio
 from types import SimpleNamespace
 
 from homeassistant import config_entries
@@ -9,6 +10,7 @@ from custom_components.quilt.config_flow import QuiltOptionsFlowHandler
 from custom_components.quilt.coordinator import QuiltCoordinator
 from custom_components.quilt.diagnostics import async_get_config_entry_diagnostics
 from custom_components.quilt.energy_coordinator import QuiltEnergyCoordinator
+from scripts.smoke_climate import exercise_climate
 
 
 def main() -> None:
@@ -40,6 +42,7 @@ def main() -> None:
     assert coordinator.config_entry is entry
     assert energy_coordinator.config_entry is entry
     assert len(unload_callbacks) == 2
+    asyncio.run(exercise_climate())
 
 
 if __name__ == "__main__":

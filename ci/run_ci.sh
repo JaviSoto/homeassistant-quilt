@@ -10,9 +10,13 @@ uv run --isolated --python 3.14 \
   --exclude-newer-package homeassistant=2026-10-08T00:00:00Z \
   --with homeassistant==2026.10.0 --with grpcio==1.83.1 \
   python -m scripts.smoke_ha_2026_10
+uv run --isolated --python 3.14 \
+  --exclude-newer-package homeassistant=2026-11-05T00:00:00Z \
+  --with homeassistant==2026.11.0 --with grpcio==1.83.1 \
+  python -m scripts.smoke_climate
 
 hassfest_source=$(pwd -P)
-hassfest_image="ghcr.io/home-assistant/hassfest@sha256:a77f1cf7cfc21ad626ebaae52ecb6131a45ab20223f8c2c0750bfca487aa4f05"
+hassfest_image="ghcr.io/home-assistant/hassfest@sha256:f9ac52cfe0f7b8770334f191e6713aa9f10f0906a989bd38d75a4933534144c7"
 hassfest_remote_host="${HASSFEST_REMOTE_HOST:-miniserver}"
 hassfest_staging_root="${HASSFEST_STAGING_ROOT:-$HOME/.cache}"
 sshx="${SSHX:-$HOME/.codex/integrations/bin/sshx}"
